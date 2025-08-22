@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เกมสืบคดีฆาตกรรม — คดีแอน (21 ส.ค.)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0c1020;        /* พื้นหลังหลัก */
+      --bg2:#0f1430;       /* ชั้นรอง */
+      --card:rgba(255,255,255,.06);
+      --border:rgba(255,255,255,.12);
+      --text:#e6ebff;
+      --muted:#a8b1d8;
+      --accent:#7c9aff;    /* ฟ้าอมม่วง */
+      --accent2:#8ef0d0;   /* เขียวมินต์ */
+      --danger:#ff6b6b;    /* แดงเตือน */
+      --ok:#66e5a9;        /* เขียวถูก */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:"Noto Sans Thai", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #1a2260 0, transparent 60%),
+        radial-gradient(1400px 700px at 110% 10%, #0b6b7a40 0, transparent 60%),
+        linear-gradient(180deg, var(--bg) 0, var(--bg2) 100%);
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1100px; margin:0 auto; padding:24px}
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(12px);
+      background:linear-gradient(180deg, rgba(12,16,32,.92), rgba(12,16,32,.65));
+      border-bottom:1px solid var(--border);
+    }
+    .nav{
+      display:flex; align-items:center; gap:14px; padding:14px 24px;
+    }
+    .logo{
+      font-weight:800; letter-spacing:.3px; font-size:18px;
+      background:linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .pill{
+      padding:6px 12px; border:1px solid var(--border); border-radius:999px; color:var(--muted);
+    }
+    .grid{display:grid; gap:18px}
+    @media (min-width:840px){ .grid.cols-3{grid-template-columns:repeat(3,1fr)} }
+
+    .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow)}
+    .card .content{padding:18px}
+    .title{font-weight:700; font-size:28px; letter-spacing:.2px}
+    .subtitle{color:var(--muted); font-size:14px}
+    .btn{
+      display:inline-flex; align-items:center; gap:10px; padding:12px 16px; border-radius:12px;
+      border:1px solid var(--border); background:linear-gradient(180deg, rgba(124,154,255,.18), rgba(124,154,255,.06));
+      color:var(--text); cursor:pointer; transition:transform .12s ease, filter .12s ease, background .2s ease;
+    }
+    .btn:hover{transform:translateY(-2px); filter:brightness(1.06)}
+    .btn.ghost{background:transparent}
+    .btn.accent{background:linear-gradient(180deg, rgba(124,154,255,.45), rgba(124,154,255,.15))}
+    .btn.block{display:flex; width:100%; justify-content:center}
+
+    .badge{display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);
+      padding:6px 10px; border:1px dashed var(--border); border-radius:999px}
+
+    .section{display:none}
+    .section.active{display:block}
+
+    .hero{display:grid; gap:16px; grid-template-columns:1fr; align-items:center}
+    .hero .big{font-size:36px; font-weight:800; line-height:1.15}
+    .hero p{color:var(--muted)}
+
+    .chip{display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid var(--border); color:var(--muted)}
+
+    .list{display:grid; gap:12px}
+    .item{display:flex; gap:14px; padding:14px; border-radius:14px; border:1px solid var(--border); background:rgba(255,255,255,.04)}
+    .item .avatar{width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg, rgba(124,154,255,.4), rgba(142,240,208,.4))}
+    .item .name{font-weight:700}
+    .item .muted{color:var(--muted); font-size:14px}
+
+    .footer{color:var(--muted); text-align:center; padding:24px}
+
+    /* โมดัล */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:100}
+    .modal{width:min(520px, 92vw); border:1px solid var(--border); border-radius:18px; background:linear-gradient(180deg, rgba(23,28,55,.96), rgba(15,20,44,.96)); box-shadow:var(--shadow)}
+    .modal header{position:unset; background:transparent; border:none}
+    .modal .body{padding:18px 20px}
+
+    .choices{display:grid; gap:10px}
+    .choices label{display:flex; gap:10px; align-items:center; border:1px solid var(--border); padding:12px 12px; border-radius:12px; cursor:pointer; background:rgba(255,255,255,.03)}
+
+    .result{margin-top:12px; padding:12px; border-radius:12px; border:1px solid var(--border)}
+
+    /* ปุ่มลอยตอบคำถาม */
+    .fab{position:fixed; right:20px; bottom:20px; z-index:90}
+    .float{padding:14px 18px; border-radius:999px; background:linear-gradient(90deg, var(--accent), var(--accent2)); color:#081018; font-weight:800; border:none; cursor:pointer; box-shadow:0 10px 30px rgba(124,154,255,.3)}
+
+    /* ปุ่มย้อนกลับบนหน้าแยก */
+    .back{display:inline-flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; border:1px solid var(--border); color:var(--muted); cursor:pointer; background:transparent}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav container">
+      <div class="logo">เกมสืบคดีฆาตกรรม</div>
+      <span class="pill">คดีแอน • 21 สิงหาคม (ช่วงบ่าย)</span>
+      <div style="margin-left:auto; display:flex; gap:10px">
+        <a class="btn ghost" href="#home">หน้าแรก</a>
+        <a class="btn ghost" href="#statements">คำให้การ</a>
+        <a class="btn ghost" href="#answer">ตอบคำถาม</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- หน้าแรก -->
+    <section id="home" class="section active">
+      <div class="hero">
+        <div>
+          <div class="big">คดีฆาตกรรมที่อพาร์ตเมนต์เปิดใหม่ — ผู้ตายคือ “แอน”</div>
+          <p>ช่วงเช้าวันเกิดเหตุ แอนเข้าห้องพักแล้วหายตัวไปจนบ่าย จนกระทั่งพบว่าเสียชีวิต
+          หลักฐานที่หน้างานคือ <b>เศษกางเกงขาสั้น</b> คาดว่าเหยื่อยื้อยุดผู้ร้ายจนผ้าขาด
+          ผู้ต้องสงสัยเบื้องต้นคือ <b>“แบม”</b> เพื่อนสนิทของแอน</p>
+        </div>
+      </div>
+
+      <div class="grid cols-3" style="margin-top:18px">
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:20px">ข้อมูลคดี</div>
+          <div class="badge" style="margin-top:10px">สถานที่: อพาร์ตเมนต์ (เพิ่งเปิดใหม่)</div>
+          <div class="badge" style="margin-top:10px">เวลา: ช่วงบ่ายของวันที่ 21 สิงหาคม</div>
+          <div class="badge" style="margin-top:10px">หลักฐานชิ้นสำคัญ: เศษกางเกงขาสั้น</div>
+        </div></div>
+
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:20px">ผู้ต้องสงสัยที่สุด</div>
+          <div class="list" style="margin-top:10px">
+            <div class="item"><div class="avatar"></div><div>
+              <div class="name">แบม-เพื่อนสนิทของแอน</div>
+                <div class="muted">เป็นคนที่ร่าเริ่งและผู้ชายหลายคนก็ชอบแบม</div>
+              
+              
+            </div></div>
+            <div class="item"><div class="avatar"></div><div>
+              <div class="name">ยามของอพาร์ตเมนต์</div>
+              <div class="muted">ชอบทักทายแอนเวลาไปมหาลัย</div>
+            </div></div>
+            <div class="item"><div class="avatar"></div><div>
+              <div class="name">กาย — เพื่อนสนิทที่เคยแอบชอบแอน</div>
+              <div class="muted">เคยสารภาพรักแล้วโดนเพื่อน ๆ เยาะเย้ย</div>
+            </div></div>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:20px">ไปค้นเบาะแส</div>
+          <p class="subtitle">อ่านคำให้การของแต่ละคน แล้วกลับมาตอบว่าใครคือผู้ร้าย</p>
+          <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap">
+            <a class="btn" href="#statements">เปิดคำให้การ</a>
+            <a class="btn accent" href="ddd.html">ไปตอบคำถาม</a>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- คำให้การ (รายการ) -->
+    <section id="statements" class="section">
+      <button class="back" onclick="go('#home')">← ย้อนกลับ</button>
+      <h2 style="margin:12px 0 6px">คำให้การของผู้เกี่ยวข้อง</h2>
+      <p class="subtitle">เลือกอ่านเป็นหน้าแยกแต่ละคน</p>
+
+      <div class="grid cols-3" style="margin-top:14px">
+        <!-- 1 แบม -->
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:18px">แบม</div>
+          <p class="subtitle">เพื่อนสนิทของแอน</p>
+          <a class="btn block" href="#s-bam">อ่านคำให้การ</a>
+        </div></div>
+        <!-- 2 ยาม -->
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:18px">ยามของอพาร์ตเมนต์</div>
+          <p class="subtitle">พนักงานรักษาความปลอดภัย</p>
+          <a class="btn block" href="#s-guard">อ่านคำให้การ</a>
+        </div></div>
+        <!-- 3 กาย -->
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:18px">กาย</div>
+          <p class="subtitle">เพื่อนสนิทที่เคยแอบชอบแอน</p>
+          <a class="btn block" href="#s-guy">อ่านคำให้การ</a>
+        </div></div>
+        <!-- 4 มะปราง -->
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:18px">มะปราง</div>
+          <p class="subtitle">เพื่อนสนิทของแบม</p>
+          <a class="btn block" href="#s-maprang">อ่านคำให้การ</a>
+        </div></div>
+        <!-- 5 เบล -->
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:18px">เบล</div>
+          <p class="subtitle">แฟนเก่าของกาย</p>
+          <a class="btn block" href="#s-belle">อ่านคำให้การ</a>
+        </div></div>
+        <!-- 6 ชมพู่ -->
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:18px">ชมพู่</div>
+          <p class="subtitle">แฟนของฟลุ๊ค</p>
+          <a class="btn block" href="#s-chompoo">อ่านคำให้การ</a>
+        </div></div>
+        <!-- 7 ฟลุ๊ค -->
+        <div class="card"><div class="content">
+          <div class="title" style="font-size:18px">ฟลุ๊ค</div>
+          <p class="subtitle">แฟนของชมพู่</p>
+          <a class="btn block" href="#s-fluke">อ่านคำให้การ</a>
+        </div></div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
+        <a class="btn" href="#home">กลับหน้าแรก</a>
+        <a class="btn accent" href="ddd.html">ไปตอบคำถาม</a>
+      </div>
+    </section>
+
+    <!-- หน้าแยกคำให้การแต่ละคน -->
+    <section id="s-bam" class="section">
+      <button class="back" onclick="go('#statements')">← ย้อนกลับ (คำให้การ)</button>
+      <h2>คำให้การ — แบม</h2>
+      <p>-ตอนนั้นหนูพยายามติดต่อแบมเพื่อที่จะชวนไปเที่ยวด้วยกันแต่ก็ไม่ใครตอบกลับ
+        <p>-บุคลิก เป็นคนที่ร่าเริ่งและผู้ชายหลายคนก็ชอบแบม</p>
+      </p>
+      <div style="margin-top:12px"><a class="btn" href="ddd.html">ไปตอบคำถาม</a></div>
+    </section>
+
+    <section id="s-guard" class="section">
+      <button class="back" onclick="go('#statements')">← ย้อนกลับ (คำให้การ)</button>
+      <h2>คำให้การ — ยามของอพาร์ตเมนต์</h2>
+      <p>-ในช่วงเช้าของวันนั้นผมเห็นแค่แอนเดินออกจากอพาร์ตเมนต์และหลังจากนั่นผมก็ไม่เห็นแอนอีกเลย</p>
+      <p>-บุคลิก ชอบทักทายแอนเวลาที่ไปเรียนมหาลัย</p>
+      <div style="margin-top:12px"><a class="btn" href="ddd.html">ไปตอบคำถาม</a></div>
+    </section>
+
+    <section id="s-guy" class="section">
+      <button class="back" onclick="go('#statements')">← ย้อนกลับ (คำให้การ)</button>
+      <h2>คำให้การ — กาย</h2>
+      <p>-ในช่วงบ่ายของวันนั้นผมเช้าผมเข้าไปคุยกับแอนที่ห้องเรื่องงานแล้วก็ออกมากลับบ้าน</p>
+      <p>-บุคลิก เคยไปสารภาพรักกับแอนแต่ถูกเยาะเย้ยจากเพื่อนๆของแอน</p>
+      <div style="margin-top:12px"><a class="btn" href="ddd.html">ไปตอบคำถาม</a></div>
+    </section>
+
+    <section id="s-maprang" class="section">
+      <button class="back" onclick="go('#statements')">← ย้อนกลับ (คำให้การ)</button>
+      <h2>คำให้การ — มะปราง</h2>
+      <p>-ชั้นไม่เคยไปยุ่งกับยัยนั่นหรอกเว้นแต่ชั้นจะให้นางสอนการบ้านแค่นั้นแหละ</p>
+      <p>-บุคลิก ชอบเข้าไปแกล้งแอนให้อับอายเวลาอยู่ต่อหน้าผู้คน</p>
+      <div style="margin-top:12px"><a class="btn" href="ddd.html">ไปตอบคำถาม</a></div>
+    </section>
+
+    <section id="s-belle" class="section">
+      <button class="back" onclick="go('#statements')">← ย้อนกลับ (คำให้การ)</button>
+      <h2>คำให้การ — เบล</h2>
+      <p>-ชั้นเคยทะเลาะกับแอนก็จริงแต่ชั้นไม่เคยคิดจะฆ่าแอนเลยนะ</p>
+      <p>-บุคลิก นิสัยร่าเริ่งเข้ากับทุกคนได้ง่ายแต่เคยทะเลาะกับแอน</p>
+      <div style="margin-top:12px"><a class="btn" href="ddd.html">ไปตอบคำถาม</a></div>
+    </section>
+
+    <section id="s-chompoo" class="section">
+      <button class="back" onclick="go('#statements')">← ย้อนกลับ (คำให้การ)</button>
+      <h2>คำให้การ — ชมพู่</h2>
+      <p>-แอนเป็นคนที่น่ารักมากเลยนะแต่ทำไมเขาต้องโดนฆาตกรรมด้วย</p>
+      <p>-บุคลิก ชอบโดดเรียนและเคยเป็นเพื่อนสนิทของแอน</p>
+      <div style="margin-top:12px"><a class="btn" href="ddd.html">ไปตอบคำถาม</a></div>
+    </section>
+
+    <section id="s-fluke" class="section">
+      <button class="back" onclick="go('#statements')">← ย้อนกลับ (คำให้การ)</button>
+      <h2>คำให้การ — ฟลุ๊ค</h2>
+      <p>-ในช่วงเช้าผมเจอแอนที่สวนสาธารณะแต่หลังจากนั้นผมก็ไม่เจอแอนอีกเลย</p>
+      <p>-บุคลิก ชอบเล่นฟุตบอลและเคยตามจีบแอนตั้งแต่เด็กแต่โดนปฏิเสธ</p>
+      <div style="margin-top:12px"><a class="btn" href="ddd.html">ไปตอบคำถาม</a></div>
+    </section>
+
+    <!-- ตอบคำถาม -->
+    <section id="answer" class="section">
+      <button class="back" onclick="go('#home')">← ย้อนกลับ (หน้าแรก)</button>
+      <h2>ใครคือผู้ร้าย?</h2>
+      <p class="subtitle">กดปุ่มเพื่อเปิดหน้าต่างและเลือกคำตอบ</p>
+      <button class="btn accent" onclick="openModal()">ตอบว่าใครคือผู้ร้าย</button>
+
+      <div id="last-result" style="margin-top:14px"></div>
+    </section>
+  </main>
+
+  <div class="footer">© คดีแอน — เกมสืบคดีสำหรับฝึกวิเคราะห์เหตุผล</div>
+
+  <!-- ปุ่มลอยเปิดตอบคำถามได้ทุกหน้า -->
+  <div class="fab"><button class="float" onclick="openModal()">ตอบคำถาม</button></div>
+
+  <!-- Modal ตอบคำถาม -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <header>
+        <div class="nav" style="padding:12px 16px">
+          <div class="logo">เลือกผู้ร้าย</div>
+          <div style="margin-left:auto"><button class="btn ghost" onclick="closeModal()">ปิด</button></div>
+        </div>
+      </header>
+      <div class="body">
+        <form id="answer-form">
+          <div class="choices">
+            <label><input type="radio" name="suspect" value="แบม" required> แบม</label>
+            <label><input type="radio" name="suspect" value="ยามของอพาร์ตเมนต์"> ยามของอพาร์ตเมนต์</label>
+            <label><input type="radio" name="suspect" value="กาย"> กาย</label>
+            <label><input type="radio" name="suspect" value="มะปราง"> มะปราง</label>
+            <label><input type="radio" name="suspect" value="เบล"> เบล</label>
+            <label><input type="radio" name="suspect" value="ชมพู่"> ชมพู่</label>
+            <label><input type="radio" name="suspect" value="ฟลุ๊ค"> ฟลุ๊ค</label>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px; justify-content:flex-end">
+            <button type="button" class="btn ghost" onclick="closeModal()">ยกเลิก</button>
+            <button type="submit" class="btn accent">ยืนยันคำตอบ</button>
+          </div>
+        </form>
+        <div id="answer-result" class="result" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // SPA แบบง่ายด้วย hash routing
+    const sections = Array.from(document.querySelectorAll('.section'));
+    function show(id){
+      sections.forEach(s=>s.classList.remove('active'));
+      const el = document.querySelector(id) || document.querySelector('#home');
+      el.classList.add('active');
+    }
+    function go(hash){ location.hash = hash; }
+    window.addEventListener('hashchange', ()=> show(location.hash || '#home'));
+    show(location.hash || '#home');
+
+    // Modal controls
+    const modal = document.getElementById('modal');
+    function openModal(){ modal.style.display='flex'; }
+    function closeModal(){ modal.style.display='none'; }
+    window.openModal = openModal; window.closeModal = closeModal; window.go = go;
+
+    // ตรวจคำตอบ — เฉลยตั้งค่าเป็น "แบม" ตามเงื่อนงำหลักฐาน
+    const CORRECT = 'กาย';
+    const form = document.getElementById('answer-form');
+    const answerResult = document.getElementById('answer-result');
+    const lastResult = document.getElementById('last-result');
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = new FormData(form);
+      const pick = data.get('suspect');
+      const ok = pick === CORRECT;
+      const msg = ok
+        ? `✅ ถูกต้อง! ผู้ร้ายคือ \"${CORRECT}\" — เพราะลุงยามได้บอกว่าเห็นแอนออกไปตั้งแต่ช่วงเช้าแล้วแต่กายกับให้การว่าได้ขึ้นไปคุยกับแอนที่ห้องและกายก็ได้บอกว่าตัวเองเข้าไปคุยกับแอนทั้งๆที่แอนออกไปข้างนอกแล้ว
+และกายก็ได้ฆาตกรรมแอนก่อนตำรวจมาถึงเพียงแค่1ชั่วโมง`
+        : `❌ ยังไม่ใช่ \"${pick}\" — ลองทบทวนไทม์ไลน์และหลักฐาน \"เศษกางเกงขาสั้น\" รวมถึงความเกี่ยวข้องใกล้ชิดกับผู้ตายอีกครั้ง`;
+
+      answerResult.style.display='block';
+      answerResult.style.borderColor = ok ? 'rgba(102,229,169,.5)' : 'rgba(255,107,107,.5)';
+      answerResult.style.background = ok ? 'rgba(102,229,169,.08)' : 'rgba(255,107,107,.08)';
+      answerResult.textContent = msg;
+      lastResult.innerHTML = `<div class="card"><div class="content"><b>ผลล่าสุด:</b> ${msg}</div></div>`;
+      closeModal();
+    });
+
+    // ปิดโมดัลเมื่อคลิกนอกกล่อง
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+  </script>
+</body>
+</html>

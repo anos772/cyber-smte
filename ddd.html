@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เกมสืบคดีฆาตกรรม — คดีแอน (21 ส.ค.)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0c1020; --bg2:#0f1430; --card:rgba(255,255,255,.06);
+      --border:rgba(255,255,255,.12); --text:#e6ebff; --muted:#a8b1d8;
+      --accent:#7c9aff; --accent2:#8ef0d0; --danger:#ff6b6b; --ok:#66e5a9;
+      --shadow: 0 10px 30px rgba(0,0,0,.35); --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Noto Sans Thai",system-ui;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    .nav{display:flex;align-items:center;gap:14px;padding:14px 24px;}
+    .logo{font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;color:transparent}
+    .section{display:none}.section.active{display:block}
+    .btn{padding:10px 16px;border-radius:12px;border:1px solid var(--border);cursor:pointer}
+    .btn.accent{background:linear-gradient(180deg,rgba(124,154,255,.45),rgba(124,154,255,.15))}
+    .btn.ghost{background:transparent;color:var(--muted)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .card .content{padding:18px}
+    /* โมดัล */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100}
+    .modal{width:min(520px,92vw);border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,rgba(23,28,55,.96),rgba(15,20,44,.96));box-shadow:var(--shadow)}
+    .modal header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+    .modal .body{padding:18px 20px}
+    .choices{display:grid;gap:10px}
+    .choices label{display:flex;gap:10px;align-items:center;border:1px solid var(--border);padding:12px;border-radius:12px;cursor:pointer;background:rgba(255,255,255,.03)}
+    .result{margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--border)}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section id="home" class="section active">
+      <h2>เกมสืบคดีฆาตกรรม — คดีแอน</h2>
+      <p>กดปุ่มเพื่อตอบคำถามว่าใครคือผู้ร้าย</p>
+      <button class="btn accent" onclick="openModal()">ตอบคำถาม</button>
+      <div id="last-result" style="margin-top:14px"></div>
+    </section>
+  </main>
+
+  <!-- Modal เลือกคำตอบ -->
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <header>
+        <div class="logo">เลือกผู้ร้าย</div>
+        <button class="btn ghost" onclick="closeModal()">ปิด</button>
+      </header>
+      <div class="body">
+        <form id="answer-form">
+          <div class="choices">
+            <label><input type="radio" name="suspect" value="แบม" required> แบม</label>
+            <label><input type="radio" name="suspect" value="ยามของอพาร์ตเมนต์"> ยามของอพาร์ตเมนต์</label>
+            <label><input type="radio" name="suspect" value="กาย"> กาย</label>
+            <label><input type="radio" name="suspect" value="มะปราง"> มะปราง</label>
+            <label><input type="radio" name="suspect" value="เบล"> เบล</label>
+            <label><input type="radio" name="suspect" value="ชมพู่"> ชมพู่</label>
+            <label><input type="radio" name="suspect" value="ฟลุ๊ค"> ฟลุ๊ค</label>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end">
+            <button type="button" class="btn ghost" onclick="closeModal()">ยกเลิก</button>
+            <button type="submit" class="btn accent">ยืนยันคำตอบ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal แสดงผลลัพธ์ -->
+  <div class="modal-backdrop" id="result-modal">
+    <div class="modal">
+      <header>
+        <div class="logo">ผลลัพธ์</div>
+        <button class="btn ghost" onclick="closeResultModal()">ปิด</button>
+      </header>
+      <div class="body">
+        <div id="answer-result" class="result"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Routing
+    const sections = Array.from(document.querySelectorAll('.section'));
+    function show(id){ sections.forEach(s=>s.classList.remove('active')); (document.querySelector(id)||sections[0]).classList.add('active'); }
+    function go(hash){ location.hash = hash; }
+    window.addEventListener('hashchange', ()=>show(location.hash||'#home'));
+    show(location.hash||'#home');
+
+    // Modal controls
+    const modal=document.getElementById('modal');
+    function openModal(){modal.style.display='flex';}
+    function closeModal(){modal.style.display='none';}
+    const resultModal=document.getElementById('result-modal');
+    function openResultModal(){resultModal.style.display='flex';}
+    function closeResultModal(){resultModal.style.display='none';}
+
+    // ตรวจคำตอบ
+    const CORRECT='กาย';
+    const form=document.getElementById('answer-form');
+    const answerResult=document.getElementById('answer-result');
+    const lastResult=document.getElementById('last-result');
+
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const data=new FormData(form);
+      const pick=data.get('suspect');
+      const ok=pick===CORRECT;
+      const msg=ok?`✅ ถูกต้อง! ผู้ร้ายคือ "${CORRECT}" — เพราะยามบอกว่าเห็นแอนออกไปตั้งแต่เช้า แต่กายกลับอ้างว่าไปคุยกับแอนที่ห้อง`: 
+      `❌ ยังไม่ใช่ "${pick}" — ลองทบทวนหลักฐาน "เศษกางเกงขาสั้น" และคำให้การอีกครั้ง`;
+      answerResult.style.borderColor=ok?'rgba(102,229,169,.5)':'rgba(255,107,107,.5)';
+      answerResult.style.background=ok?'rgba(102,229,169,.08)':'rgba(255,107,107,.08)';
+      answerResult.textContent=msg;
+      lastResult.innerHTML=`<div class="card"><div class="content"><b>ผลล่าสุด:</b> ${msg}</div></div>`;
+      closeModal();openResultModal();
+    });
+
+    // ปิดโมดัลเมื่อคลิกนอกกล่อง
+    modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+    resultModal.addEventListener('click',e=>{if(e.target===resultModal)closeResultModal();});
+  </script>
+</body>
+</html>
